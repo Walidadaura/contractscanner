@@ -38,6 +38,23 @@ from src.reporter.reporter import Reporter
 
 STAGE_SEPARATOR = "\n" + "=" * 70
 
+_LIBRARY_DIRS = {"@openzeppelin", "solmate", "forge-std", "node_modules", "@uniswap", "solady"}
+
+def _read_contract_source(cpath):
+    """Recursively read all non-library .sol files under cpath into a single string."""
+    source = ""
+    for root, dirs, files in os.walk(cpath):
+        # Prune library directories from traversal
+        dirs[:] = [d for d in dirs if d.lower() not in _LIBRARY_DIRS]
+        for f in files:
+            if f.endswith(".sol"):
+                try:
+                    with open(os.path.join(root, f), encoding="utf-8", errors="replace") as sf:
+                        source += sf.read() + "\n"
+                except Exception:
+                    pass
+    return source
+
 
 def load_local_contracts():
     contracts_dir = os.path.join(os.getcwd(), "contracts")
@@ -131,11 +148,7 @@ def _filter_by_behavior_score(contracts, min_score=15):
         cpath = c.get("path", "")
         score = 0
         if cpath and os.path.isdir(cpath):
-            full_source = ""
-            for f in os.listdir(cpath):
-                if f.endswith(".sol") and f != "metadata.json":
-                    with open(os.path.join(cpath, f), encoding="utf-8", errors="replace") as sf:
-                        full_source += sf.read() + "\n"
+            full_source = _read_contract_source(cpath)
             score, details = _score_source(full_source)
             c["behavior_score"] = score
             c["behavior_details"] = details
@@ -240,12 +253,7 @@ def run_pipeline(config, max_contracts, skip_fetch, enable_mythril, framework, a
     kg_matches = {}
     for c in contracts:
         cpath = c.get("path", "")
-        source = ""
-        if cpath and os.path.isdir(cpath):
-            for f in os.listdir(cpath):
-                if f.endswith(".sol") and f != "metadata.json":
-                    with open(os.path.join(cpath, f), encoding="utf-8", errors="replace") as sf:
-                        source += sf.read() + "\n"
+        source = _read_contract_source(cpath) if cpath and os.path.isdir(cpath) else ""
         matches = graph.match_contract(source, c.get("contract_name", ""))
         kg_matches[c["address"]] = matches
         if matches:
@@ -294,12 +302,7 @@ def run_pipeline(config, max_contracts, skip_fetch, enable_mythril, framework, a
         addr = c["address"]
         chain = c.get("chain", "bsc")
         cpath = c.get("path", "")
-        source = ""
-        if cpath and os.path.isdir(cpath):
-            for f in os.listdir(cpath):
-                if f.endswith(".sol") and f != "metadata.json":
-                    with open(os.path.join(cpath, f), encoding="utf-8", errors="replace") as sf:
-                        source += sf.read() + "\n"
+        source = _read_contract_source(cpath) if cpath and os.path.isdir(cpath) else ""
         xr = scan_interactions(addr, chain=chain, source_code=source)
         cross_results[addr] = xr
         risks = xr.get("interaction_risks", [])
@@ -329,12 +332,7 @@ def run_pipeline(config, max_contracts, skip_fetch, enable_mythril, framework, a
         cname = c.get("contract_name", "Unknown")
         chain = c.get("chain", "bsc")
         cpath = c.get("path", "")
-        source = ""
-        if cpath and os.path.isdir(cpath):
-            for f in os.listdir(cpath):
-                if f.endswith(".sol") and f != "metadata.json":
-                    with open(os.path.join(cpath, f), encoding="utf-8", errors="replace") as sf:
-                        source += sf.read() + "\n"
+        source = _read_contract_source(cpath) if cpath and os.path.isdir(cpath) else ""
 
         print(f"\n--- {addr} ({cname}) ---")
 

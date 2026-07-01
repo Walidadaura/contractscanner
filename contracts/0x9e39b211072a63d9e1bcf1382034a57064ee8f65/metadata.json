@@ -3,5 +3,5 @@
   "contract_name": "MyToken",
   "compiler_version": "v0.8.0+commit.c7dfd78e",
   "verified": true,
-  "path": "C:\\Users\\Besta\\Crypto\\contracts\\0x9e39b211072a63d9e1bcf1382034a57064ee8f65"
+  "path": "/home/runner/workspace/contracts/0x9e39b211072a63d9e1bcf1382034a57064ee8f65"
 }

@@ -258,10 +258,16 @@ def _scan_single(address, symbol, fetcher, chain="bsc"):
         cpath = meta.get("path", "")
         full_source = ""
         if cpath and os.path.isdir(cpath):
-            for f in os.listdir(cpath):
-                if f.endswith(".sol") and f != "metadata.json":
-                    with open(os.path.join(cpath, f), encoding="utf-8", errors="replace") as sf:
-                        full_source += sf.read() + "\n"
+            _LIB_DIRS = {"@openzeppelin", "solmate", "forge-std", "node_modules", "@uniswap", "solady"}
+            for _root, _dirs, _files in os.walk(cpath):
+                _dirs[:] = [d for d in _dirs if d.lower() not in _LIB_DIRS]
+                for _f in _files:
+                    if _f.endswith(".sol"):
+                        try:
+                            with open(os.path.join(_root, _f), encoding="utf-8", errors="replace") as sf:
+                                full_source += sf.read() + "\n"
+                        except Exception:
+                            pass
         if not full_source:
             db.mark_scanned(address, chain, bhash, verified=True)
             db.set_cached_scan(bhash, False, [])

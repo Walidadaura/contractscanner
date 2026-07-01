@@ -35,6 +35,23 @@ CLONE_PENALTIES = [
     (r'// SPDX-License-Identifier: GPL-3.0\s*\n\s*pragma\s+solidity\s*[>=]+\s*0\.[4589]', 5, "unlicense clone"),
 ]
 
+_LIBRARY_DIRS = {"@openzeppelin", "solmate", "forge-std", "node_modules", "@uniswap", "solady"}
+
+
+def _read_contract_source(cpath):
+    """Recursively read all non-library .sol files under cpath."""
+    source = ""
+    for root, dirs, files in os.walk(cpath):
+        dirs[:] = [d for d in dirs if d.lower() not in _LIBRARY_DIRS]
+        for f in files:
+            if f.endswith(".sol"):
+                try:
+                    with open(os.path.join(root, f), encoding="utf-8", errors="replace") as sf:
+                        source += sf.read() + "\n"
+                except Exception:
+                    pass
+    return source
+
 
 def _score_source(source_text):
     """Score a contract source for custom logic. Higher = more interesting."""
