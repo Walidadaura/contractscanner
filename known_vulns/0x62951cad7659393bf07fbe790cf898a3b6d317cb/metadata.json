@@ -1,0 +1,10 @@
+{
+  "address": "0x62951CaD7659393BF07fbe790cF898A3B6d317CB",
+  "contract_name": "LAXOToken",
+  "compiler_version": "v0.8.20+commit.a1b79de6",
+  "verified": true,
+  "path": "C:\\Users\\Besta\\Crypto\\contracts\\0x62951cad7659393bf07fbe790cf898a3b6d317cb",
+  "eth_balance": 0,
+  "value_info": "known-exploited-LAXO",
+  "chain": "bsc"
+}

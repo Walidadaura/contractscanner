@@ -1,0 +1,29 @@
+{
+  "etherscan": {
+    "api_key": "EK5MQ2EEX9C26472E5HP3X6GVZ3WZNKGU1",
+    "chain": "mainnet",
+    "poll_interval_seconds": 3600
+  },
+  "scanners": {
+    "slither": {
+      "enabled": true,
+      "args": ["--detect", "all"]
+    },
+    "mythril": {
+      "enabled": true,
+      "timeout": 300
+    }
+  },
+  "ai": {
+    "provider": "claude",
+    "api_key": "",
+    "model": "claude-sonnet-4-20250514"
+  },
+  "exploit": {
+    "framework": "foundry",
+    "output_dir": "exploits"
+  },
+  "report": {
+    "output_dir": "reports"
+  }
+}

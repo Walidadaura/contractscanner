@@ -1,0 +1,4 @@
+slither-analyzer
+mythril
+web3
+requests

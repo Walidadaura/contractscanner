@@ -1,0 +1,10 @@
+{
+  "address": "0xaeB414d0a64DFCA14fd41B28EfC78f437008dF42",
+  "contract_name": "SOF",
+  "compiler_version": "v0.8.24+commit.e11b9ed9",
+  "verified": true,
+  "path": "C:\\Users\\Besta\\Crypto\\contracts\\0xaeb414d0a64dfca14fd41b28efc78f437008df42",
+  "eth_balance": 0,
+  "value_info": "known-exploited-SOF",
+  "chain": "bsc"
+}

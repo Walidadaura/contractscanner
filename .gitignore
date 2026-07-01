@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+scan_cache.db
+seen_addresses.json
+forge_test/cache/
+forge_test/out/
+**/node_modules/
+.idea/
+.vscode/
+*.log
