@@ -15,3 +15,5 @@ forge_test/out/
 .idea/
 .vscode/
 *.log
+findings_log.jsonl
+EXPLOITS_FOUND.jsonl

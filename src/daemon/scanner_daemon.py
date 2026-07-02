@@ -40,6 +40,12 @@ from src.knowledge_graph.exploit_graph import graph
 from src.knowledge_graph.seed_exploits import seed as seed_kg
 from src import db, rpc
 
+# Import anvil verifier once at module level (not inside hot loops)
+try:
+    from src.anvil_daemon import verify_finding as anvil_verify
+except Exception:
+    anvil_verify = None
+
 # ---------------------------------------------------------------------------
 # Configuration constants
 # ---------------------------------------------------------------------------
@@ -337,9 +343,6 @@ def discovery_latest_profiles(interval=30):
                     continue
                 links = item.get("links") or []
                 addr  = None
-                for lk in links:
-                    if lk.get("type") == "website":
-                        continue
                 tok_addr = item.get("tokenAddress", "").lower()
                 if tok_addr:
                     work_queue.push(tok_addr, chain, item.get("header", "?")[:10], "dex:profiles")
@@ -582,14 +585,13 @@ def _scan_worker(item, fetcher_map, enable_verify=True):
                                          pf["title"], pf.get("evidence", ""))
                             print(f"    [{pf['severity']:8s}] {pf['check']:35s} {pf['title'][:55]}")
 
-                        if enable_verify:
+                        if enable_verify and anvil_verify:
                             for pf in pattern_findings:
                                 vc = CHECK_MAP.get(pf["check"])
                                 if not vc:
                                     continue
                                 try:
-                                    from src.anvil_daemon import verify_finding
-                                    vr = verify_finding(address, chain, vc)
+                                    vr = anvil_verify(address, chain, vc)
                                     if vr.get("exploitable"):
                                         profit = vr.get("profit_estimate", 0)
                                         stats.inc("exploitable")
@@ -632,14 +634,13 @@ def _scan_worker(item, fetcher_map, enable_verify=True):
                                  f["check"], f["severity"], f["title"], f.get("evidence",""))
                     print(f"  [byte] {_safe(symbol)} [{f['severity']:8s}] {f['check']:30s} {address[:16]}...")
 
-                if enable_verify:
+                if enable_verify and anvil_verify:
                     for f in high:
                         vc = CHECK_MAP.get(f["check"])
                         if not vc:
                             continue
                         try:
-                            from src.anvil_daemon import verify_finding
-                            vr = verify_finding(address, chain, vc)
+                            vr = anvil_verify(address, chain, vc)
                             if vr.get("exploitable"):
                                 profit = vr.get("profit_estimate", 0)
                                 stats.inc("exploitable")
@@ -717,6 +718,14 @@ def run_daemon(chains=None, num_workers=4, enable_verify=True, keyword_interval=
     # Seed knowledge graph
     seed_kg()
     print(f"[daemon] Knowledge graph seeded")
+
+    # Pre-start anvil daemon if verification is enabled
+    if enable_verify and anvil_verify:
+        try:
+            anvil_verify("0x0000000000000000000000000000000000000001", chains[0], "fee-on-transfer")
+            print(f"[daemon] Anvil daemon ready")
+        except Exception as e:
+            print(f"[daemon] Anvil daemon failed to start: {e}")
 
     # Build per-chain Etherscan fetchers
     fetcher_map = {
